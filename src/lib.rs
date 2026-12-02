@@ -2,7 +2,7 @@
 
 pub mod catalog;
 pub mod convert;
-pub mod evaluate;
 pub mod schema;
-pub mod sigma;
 pub mod wazuh;
+
+pub use sigma_eval::{evaluate, sigma};

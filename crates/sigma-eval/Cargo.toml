@@ -1,0 +1,16 @@
+[package]
+name = "sigma-eval"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["Jeff Scollick"]
+license = "MIT"
+description = "Sigma rule parser and evaluator with Wazuh 5.0 matching semantics"
+publish = false
+
+[dependencies]
+ipnet = "2.12.2"
+regex = "1.13.2"
+serde_json = "1.0.154"
+serde_norway = "0.9.42"
+thiserror = "2.0.21"
