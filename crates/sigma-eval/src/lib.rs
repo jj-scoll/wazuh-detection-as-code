@@ -5,3 +5,6 @@
 
 pub mod evaluate;
 pub mod sigma;
+
+pub use evaluate::{Lookup, matches_lookup};
+pub use sigma::{Error, Rule};
