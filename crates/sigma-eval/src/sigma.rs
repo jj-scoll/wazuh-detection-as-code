@@ -80,6 +80,9 @@ impl Rule {
     }
 
     pub fn from_value(raw: Value) -> Result<Rule, Error> {
+        if raw.get("correlation").is_some() {
+            return Err(Error::Unsupported("correlation".into()));
+        }
         let title = raw["title"]
             .as_str()
             .ok_or_else(|| Error::Invalid("missing title".into()))?
@@ -101,6 +104,11 @@ impl Rule {
         }
         if conditions.is_empty() {
             return Err(Error::Invalid("missing condition".into()));
+        }
+        // `selection | count() > 5`: an aggregation, before the parser
+        // reports the `|` as a syntax error.
+        if conditions.iter().any(|c| c.contains('|')) {
+            return Err(Error::Unsupported("aggregation".into()));
         }
         let names: Vec<&str> = selections.keys().map(String::as_str).collect();
         let mut exprs = conditions
