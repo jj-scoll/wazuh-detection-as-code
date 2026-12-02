@@ -1,3 +1,6 @@
+[workspace]
+members = [".", "crates/sigma-eval"]
+
 [package]
 name = "wazuh-dac"
 version = "0.1.0"
@@ -7,6 +10,7 @@ license = "MIT"
 description = "Sigma detection-as-code for Wazuh 5.0, tested against the real engine"
 
 [dependencies]
+sigma-eval = { path = "crates/sigma-eval" }
 base64 = "0.23.1"
 clap = { version = "4.6.10", features = ["derive"] }
 ipnet = "2.12.2"

@@ -150,8 +150,8 @@ unsupported: `process.command_line|re`: regex `[|][ ]*sh\s`: backslash is a lite
 
 | Path | |
 |---|---|
-| `src/sigma.rs` | Sigma parser: selections, modifiers, condition grammar, Wazuh regex dialect check |
-| `src/evaluate.rs` | local evaluator implementing Wazuh's (not the spec's) semantics |
+| `crates/sigma-eval/src/sigma.rs` | Sigma parser: selections, modifiers, condition grammar, Wazuh regex dialect check, rule introspection |
+| `crates/sigma-eval/src/evaluate.rs` | local evaluator implementing Wazuh's (not the spec's) semantics, over any field `Lookup` |
 | `src/convert.rs` | Sigma → Wazuh Content Manager rule resource |
 | `src/schema.rs` | WCS field lookup |
 | `src/wazuh.rs` | Content Manager API client (integrations, rules, promote, logtest) |

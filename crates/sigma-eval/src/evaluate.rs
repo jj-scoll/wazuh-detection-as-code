@@ -18,23 +18,42 @@ use serde_json::Value;
 
 use crate::sigma::{Cmp, Expr, Item, Pattern, Rule};
 
-pub fn matches(rule: &Rule, event: &Value) -> bool {
-    eval(&rule.condition, rule, event)
+/// Every value of a field, as JSON: zero or more, with nulls left out. A
+/// multi-valued field matches when any element matches.
+pub trait Lookup {
+    fn values(&self, field: &str) -> Vec<&Value>;
 }
 
-fn eval(expr: &Expr, rule: &Rule, event: &Value) -> bool {
-    match expr {
-        Expr::And(es) => es.iter().all(|e| eval(e, rule, event)),
-        Expr::Or(es) => es.iter().any(|e| eval(e, rule, event)),
-        Expr::Not(e) => !eval(e, rule, event),
-        Expr::Sel(name) => rule.selections[name]
-            .iter()
-            .any(|items| items.iter().all(|i| item_matches(i, event))),
+/// A JSON event: a field is a flat key or a dotted path ([`field_values`]).
+impl Lookup for Value {
+    fn values(&self, field: &str) -> Vec<&Value> {
+        field_values(self, field)
     }
 }
 
-fn item_matches(item: &Item, event: &Value) -> bool {
-    let values = field_values(event, &item.field);
+/// [`matches_lookup`] on a JSON event.
+pub fn matches(rule: &Rule, event: &Value) -> bool {
+    matches_lookup(rule, event)
+}
+
+/// Whether `rule` matches the event that `lookup` reads fields from.
+pub fn matches_lookup(rule: &Rule, lookup: &dyn Lookup) -> bool {
+    eval(&rule.condition, rule, lookup)
+}
+
+fn eval(expr: &Expr, rule: &Rule, lookup: &dyn Lookup) -> bool {
+    match expr {
+        Expr::And(es) => es.iter().all(|e| eval(e, rule, lookup)),
+        Expr::Or(es) => es.iter().any(|e| eval(e, rule, lookup)),
+        Expr::Not(e) => !eval(e, rule, lookup),
+        Expr::Sel(name) => rule.selections[name]
+            .iter()
+            .any(|items| items.iter().all(|i| item_matches(i, lookup))),
+    }
+}
+
+fn item_matches(item: &Item, lookup: &dyn Lookup) -> bool {
+    let values = lookup.values(&item.field);
     let hit = |p: &Pattern| pattern_matches(p, &values);
     if item.all {
         item.patterns.iter().all(hit)
