@@ -31,6 +31,18 @@ jobs:
           name: wazuh-rules
           path: dist/
 
+  sigma-eval-standalone:
+    name: sigma-eval builds and tests without schema/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: the crate must not read schema/ (wcs-fields.txt)
+        run: rm -rf schema
+      - run: cargo build -p sigma-eval --locked
+      - run: cargo test -p sigma-eval --locked
+
   parity:
     name: parity against Wazuh 5.0 engine
     runs-on: ubuntu-latest
