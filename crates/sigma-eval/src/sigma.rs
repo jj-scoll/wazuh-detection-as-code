@@ -24,6 +24,31 @@ pub enum Error {
     Invalid(String),
 }
 
+/// A rule's `logsource`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Logsource {
+    pub category: Option<String>,
+    pub product: Option<String>,
+    pub service: Option<String>,
+}
+
+/// One `field|modifiers: values` entry of a selection, as written.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FieldUse {
+    pub field: String,
+    /// In the order written, e.g. `["contains", "all"]`.
+    pub modifiers: Vec<String>,
+    /// How many values the entry lists.
+    pub values: usize,
+    /// The longest value's string form, in bytes.
+    pub max_value_len: usize,
+    /// A value has an unescaped `?`, or an unescaped `*` that is not its
+    /// first or last character.
+    pub inner_wildcard: bool,
+    /// A value has an upper-case letter (matching is case-sensitive).
+    pub has_upper: bool,
+}
+
 /// A parsed rule. `raw` is the YAML document as JSON, kept for conversion.
 #[derive(Debug)]
 pub struct Rule {
@@ -40,6 +65,10 @@ pub(crate) struct Item {
     pub patterns: Vec<Pattern>,
     /// `|all`: every pattern must match (default: any).
     pub all: bool,
+    /// The modifier names, as written.
+    pub modifiers: Vec<String>,
+    /// Each value's string form, as written (`null` is empty).
+    pub raw_values: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -128,6 +157,52 @@ impl Rule {
         })
     }
 
+    pub fn id(&self) -> Option<&str> {
+        self.raw["id"].as_str()
+    }
+
+    pub fn level(&self) -> Option<&str> {
+        self.raw["level"].as_str()
+    }
+
+    pub fn status(&self) -> Option<&str> {
+        self.raw["status"].as_str()
+    }
+
+    pub fn license(&self) -> Option<&str> {
+        self.raw["license"].as_str()
+    }
+
+    pub fn logsource(&self) -> Logsource {
+        let ls = &self.raw["logsource"];
+        let get = |k: &str| ls[k].as_str().map(str::to_owned);
+        Logsource {
+            category: get("category"),
+            product: get("product"),
+            service: get("service"),
+        }
+    }
+
+    /// Every entry of every selection, in selection-name order.
+    pub fn field_uses(&self) -> Vec<FieldUse> {
+        self.selections
+            .values()
+            .flatten()
+            .flatten()
+            .map(|i| FieldUse {
+                field: i.field.clone(),
+                modifiers: i.modifiers.clone(),
+                values: i.raw_values.len(),
+                max_value_len: i.raw_values.iter().map(String::len).max().unwrap_or(0),
+                inner_wildcard: i.raw_values.iter().any(|v| inner_wildcard(v)),
+                has_upper: i
+                    .raw_values
+                    .iter()
+                    .any(|v| v.chars().any(char::is_uppercase)),
+            })
+            .collect()
+    }
+
     /// Every field the detection references.
     pub fn fields(&self) -> Vec<&str> {
         let mut out: Vec<&str> = self
@@ -179,7 +254,9 @@ fn parse_item(key: &str, value: &Value) -> Result<Item, Error> {
         return Err(Error::Invalid(format!("empty field name in `{key}`")));
     }
     let mut m = Mods::default();
+    let mut modifiers = Vec::new();
     for modifier in parts {
+        modifiers.push(modifier.to_owned());
         match modifier {
             "contains" => m.contains = true,
             "startswith" => m.startswith = true,
@@ -204,6 +281,14 @@ fn parse_item(key: &str, value: &Value) -> Result<Item, Error> {
             "`|all` needs a list of 2+ values in `{key}`"
         )));
     }
+    let raw_values = values
+        .iter()
+        .map(|v| match v {
+            Value::String(s) => s.clone(),
+            Value::Null => String::new(),
+            v => v.to_string(),
+        })
+        .collect();
     let patterns = values
         .into_iter()
         .map(|v| m.pattern(key, v))
@@ -212,6 +297,8 @@ fn parse_item(key: &str, value: &Value) -> Result<Item, Error> {
         field,
         patterns,
         all: m.all,
+        modifiers,
+        raw_values,
     })
 }
 
@@ -329,6 +416,23 @@ fn check_wazuh_regex(re: &str) -> Result<(), &'static str> {
         }
     }
     Ok(())
+}
+
+/// An unescaped `?` anywhere, or an unescaped `*` that is not the first or
+/// last character (escapes as in [`wildcard_to_regex`]).
+fn inner_wildcard(s: &str) -> bool {
+    let chars: Vec<char> = s.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        match chars[i] {
+            '\\' if matches!(chars.get(i + 1), Some('*' | '?' | '\\')) => i += 1,
+            '?' => return true,
+            '*' if i != 0 && i + 1 != chars.len() => return true,
+            _ => {}
+        }
+        i += 1;
+    }
+    false
 }
 
 /// Sigma string → regex body: `*` and `?` are wildcards, `\` escapes `*`, `?`
