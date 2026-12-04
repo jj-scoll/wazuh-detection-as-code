@@ -57,6 +57,35 @@ the OWASP Top 10 for LLM Applications, and the threat ID from broodhall's
 | [Agent tried to start a privileged container](rules/ai-agent/container_escape_attempt.yml) | T1611 | AML.T0105 | T12 | high |
 | [Agent tried to run a downloaded script unread](rules/ai-agent/remote_script_execution.yml) | T1105, T1059.004 | AML.T0050 | T04 | medium |
 
+### AI-agent attacks on web apps and identity providers
+
+These rules look for the single-event traces of autonomous LLM pentest
+agents, from Unit 42's
+[ARTEX note](https://x.com/Unit42_Intel/status/2117314565973184687) (October
+2026). They read ECS web access logs (nginx, ALB, S3 server access logs) and
+identity provider events through `user_agent.original`, `url.path`,
+`url.query`, `source.ip`, `user.name`, `user.email`,
+`event.category: authentication`, `error.code` and `event.reason`. The rules
+contain no indicator IPs or domains, because Unit 42 says ARTEX infrastructure
+rotates.
+
+| Rule | ATT&CK | Level |
+|---|---|---|
+| [Self-describing AI pentest agent or ffuf user agent](rules/web/ai_pentest_agent_user_agent.yml) | T1595.003 | medium |
+| [JavaScript source map or OpenAPI spec fetched from outside](rules/web/api_spec_or_source_map_harvest.yml) | T1594, T1595 | low |
+| [Request for an ARTEX canary path or object key](rules/web/ai_agent_canary_path.yml) | T1595.003, T1619 | high |
+| [IdP login with an AI-agent canary username](rules/identity/canary_username_login.yml) | T1087, T1110.003 | high |
+| [OAuth authorization rejected with illegal_redirect_uri_enhanced](rules/identity/oauth_illegal_redirect_uri.yml) | T1528 | low |
+
+The note's strongest signals are sequences and rates. Examples are a spec
+download followed within seconds by calls to non-public routes, bursts of
+about 1 request/s with 25–30 s pauses, a write read back within 1–2 s, a
+canary login followed by "admin", self-registration followed by bulk export,
+and illegal redirect URIs across many client IDs. A rule here matches one
+event at a time: the loader rejects `count()`, `timeframe` and correlation,
+and the rc2 rule reference describes single-event matching only. Those
+signals need a correlation layer or a pre-processor, so they are not here.
+
 Rules match on already-normalized events in the
 [Wazuh Common Schema](https://github.com/wazuh/wazuh-indexer-plugins) (WCS),
 which is ECS-based. For example, CloudTrail rules read `event.provider` and

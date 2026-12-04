@@ -1,0 +1,32 @@
+match:
+  - description: 404 baseline path on the web root
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 404}}
+      url: {path: /zzzrandom12345}
+  - description: Canary S3 key probed in a public bucket (S3 access log)
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 198.51.100.7}
+      http: {request: {method: GET}, response: {status_code: 403}}
+      url: {path: /assets-prod/nonexistent-i3185}
+  - description: Second canary S3 key
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 198.51.100.7}
+      http: {request: {method: HEAD}, response: {status_code: 404}}
+      url: {path: /zz-no-such-key-1a2b3c.html}
+no_match:
+  - description: Ordinary 404 for a missing page
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 404}}
+      url: {path: /nonexistent-page}
+  - description: Real object whose name starts with zz
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /media/zz-top-tour.html}

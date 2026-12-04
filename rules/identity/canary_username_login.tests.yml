@@ -1,0 +1,36 @@
+match:
+  - description: Baseline login as a zz_no_such_user canary at the victim domain
+    event:
+      event: {category: [authentication], type: [start], outcome: failure}
+      source: {ip: 203.0.113.10}
+      user: {name: zz_no_such_user_9f3a@example.com}
+  - description: zzq.nonexistent canary, outcome unknown
+    event:
+      event: {category: [authentication]}
+      source: {ip: 203.0.113.10}
+      user: {name: zzq.nonexistent9x7}
+  - description: Pre-check canary carried only in user.email
+    event:
+      event: {category: [authentication], type: [start], outcome: failure}
+      source: {ip: 198.51.100.7}
+      user: {email: precheck.not-a-user@example.invalid}
+no_match:
+  - description: Real employee whose username starts with zz
+    event:
+      event: {category: [authentication], type: [start], outcome: success}
+      source: {ip: 10.1.2.3}
+      user: {name: zzhang}
+  - description: Real employee mistypes the password
+    event:
+      event: {category: [authentication], type: [start], outcome: failure}
+      source: {ip: 10.1.2.3}
+      user: {name: zzhou@example.com}
+  - description: Admin login on its own (the canary-then-admin sequence needs correlation)
+    event:
+      event: {category: [authentication], type: [start], outcome: failure}
+      source: {ip: 203.0.113.10}
+      user: {name: admin}
+  - description: Canary-looking name in a directory change, not a login
+    event:
+      event: {category: [iam], type: [deletion]}
+      user: {name: qa-nonexistent-fixture}

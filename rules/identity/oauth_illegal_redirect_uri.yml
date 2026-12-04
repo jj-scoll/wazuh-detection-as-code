@@ -1,0 +1,31 @@
+title: OAuth authorization rejected with illegal_redirect_uri_enhanced
+id: 88ef48b1-bf61-4db4-96b7-190ab4068060
+status: experimental
+description: >
+  The identity provider rejected an OAuth authorize request because its
+  redirect URI was not registered (illegal_redirect_uri_enhanced). ARTEX-style
+  LLM agents send such requests across many application client IDs, looking
+  for one that will hand a code or token to an address they control. One
+  rejection is often a misconfigured app; the many-client-IDs-from-one-source
+  pattern needs aggregation that Wazuh 5.0 Sigma does not offer.
+references:
+  - https://x.com/Unit42_Intel/status/2117314565973184687
+  - https://attack.mitre.org/techniques/T1528/
+author: Jeff Scollick
+date: 2026-12-04
+tags:
+  - attack.credential-access
+  - attack.t1528
+logsource:
+  product: identity-provider
+  category: authentication
+detection:
+  selection:
+    - error.code: illegal_redirect_uri_enhanced
+    - error.message|contains: illegal_redirect_uri_enhanced
+    - event.reason|contains: illegal_redirect_uri_enhanced
+    - url.query|contains: error=illegal_redirect_uri_enhanced
+  condition: selection
+falsepositives:
+  - A newly deployed or misconfigured application whose redirect URI is not yet registered
+level: low
