@@ -1,0 +1,28 @@
+match:
+  - description: IdP system log carries the error code
+    event:
+      event: {category: [authentication], outcome: failure}
+      source: {ip: 203.0.113.10}
+      error: {code: illegal_redirect_uri_enhanced}
+  - description: Error only in the reason text
+    event:
+      event: {category: [authentication], outcome: failure, reason: 'OAuth authorize rejected: illegal_redirect_uri_enhanced'}
+      source: {ip: 203.0.113.10}
+  - description: Error page redirect seen in the web access log
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /oauth2/error, query: 'error=illegal_redirect_uri_enhanced&client_id=app-123'}
+no_match:
+  - description: Ordinary redirect URI mismatch from another IdP
+    event:
+      event: {category: [authentication], outcome: failure}
+      source: {ip: 10.1.2.3}
+      error: {code: redirect_uri_mismatch}
+  - description: Successful authorize request
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 302}}
+      url: {path: /oauth2/authorize, query: 'client_id=app-123&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb'}

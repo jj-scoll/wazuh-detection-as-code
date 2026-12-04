@@ -1,0 +1,39 @@
+title: Identity provider login with an AI-agent canary username
+id: f547167e-1da0-4720-85d9-dc70a7e2c134
+status: experimental
+description: >
+  A login named a placeholder user built to not exist, such as
+  zz_no_such_user_9f3a, zzq.nonexistent9x7 or precheck.not-a-user. The ARTEX
+  multi-agent LLM pentest framework logs in as such a user to learn the
+  identity provider's "no such user" response, then tries "admin" a second
+  later and moves on to password spraying. A bare "zz" prefix is not matched:
+  it also fits real names (zzhang). Matching is case-sensitive.
+references:
+  - https://x.com/Unit42_Intel/status/2117314565973184687
+  - https://attack.mitre.org/techniques/T1110/003/
+author: Jeff Scollick
+date: 2026-12-04
+tags:
+  - attack.discovery
+  - attack.credential-access
+  - attack.t1087
+  - attack.t1110.003
+logsource:
+  product: identity-provider
+  category: authentication
+detection:
+  selection_login:
+    event.category: authentication
+  selection_canary:
+    - user.name|contains:
+        - nonexistent
+        - not-a-user
+        - no_such_user
+    - user.email|contains:
+        - nonexistent
+        - not-a-user
+        - no_such_user
+  condition: all of selection_*
+falsepositives:
+  - Negative-path login tests run by QA or synthetic monitoring against production
+level: high

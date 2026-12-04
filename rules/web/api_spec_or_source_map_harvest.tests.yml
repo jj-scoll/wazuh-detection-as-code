@@ -1,0 +1,44 @@
+match:
+  - description: Source map of the production bundle pulled from the internet
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /bundle.js.map}
+  - description: Versioned OpenAPI spec downloaded from a dev API
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 198.51.100.7}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /api/v1/openapi.json}
+  - description: ReDoc page from the internet
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 198.51.100.7}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /redoc}
+no_match:
+  - description: Developer opening /docs from the office network
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 10.20.30.40}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /docs}
+  - description: Developer with DevTools open loads a source map over the VPN
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 172.16.5.9}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /static/js/main.3f2a.js.map}
+  - description: The bundle itself, not its source map
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /bundle.js}
+  - description: A documentation page below /docs
+    event:
+      event: {category: [web], type: [access]}
+      source: {ip: 203.0.113.10}
+      http: {request: {method: GET}, response: {status_code: 200}}
+      url: {path: /docs/getting-started}

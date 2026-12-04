@@ -1,0 +1,43 @@
+title: JavaScript source map or OpenAPI spec fetched from outside the network
+id: 79990fa0-d8a6-4645-a3b6-b607f8ad1718
+status: experimental
+description: >
+  An external client fetched a JavaScript source map (*.js.map) or an OpenAPI
+  document (/openapi.json, /docs, /redoc). ARTEX-style LLM agents harvest
+  these first and then call only the routes they describe, within seconds.
+  On its own this is a low-confidence reconnaissance signal; it is the first
+  half of a sequence that Wazuh 5.0 Sigma cannot correlate (see the README).
+references:
+  - https://x.com/Unit42_Intel/status/2117314565973184687
+  - https://attack.mitre.org/techniques/T1594/
+author: Jeff Scollick
+date: 2026-12-04
+tags:
+  - attack.reconnaissance
+  - attack.t1594
+  - attack.t1595
+logsource:
+  category: webserver
+detection:
+  selection_source_map:
+    url.path|endswith: .js.map
+  selection_api_spec:
+    url.path|endswith: /openapi.json
+  selection_api_docs:
+    url.path:
+      - /docs
+      - /docs/
+      - /redoc
+      - /redoc/
+  filter_internal:
+    source.ip|cidr:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 127.0.0.0/8
+  condition: 1 of selection_* and not filter_internal
+falsepositives:
+  - Browsers with developer tools open load source maps
+  - Public APIs that publish their OpenAPI document for partners
+  - Behind a load balancer whose address is logged as source.ip, the internal filter hides everyone
+level: low
