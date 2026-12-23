@@ -5,7 +5,7 @@ members = [".", "crates/sigma-eval"]
 name = "wazuh-dac"
 version = "0.1.0"
 edition = "2024"
-authors = ["Jeff Scollick"]
+authors = ["jj-scoll"]
 license = "MIT"
 description = "Sigma detection-as-code for Wazuh 5.0, tested against the real engine"
 

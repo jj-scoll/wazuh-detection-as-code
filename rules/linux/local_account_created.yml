@@ -6,7 +6,7 @@ description: >
   simple backdoor that survives credential resets of existing users.
 references:
   - https://attack.mitre.org/techniques/T1136/001/
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-11-24
 tags:
   - attack.persistence

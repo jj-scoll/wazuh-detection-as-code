@@ -9,7 +9,7 @@ description: >
 references:
   - https://github.com/jj-scoll/broodhall/blob/main/THREAT_MODEL.md
   - https://atlas.mitre.org/techniques/AML.T0081
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-11-25
 tags:
   - attack.defense-evasion

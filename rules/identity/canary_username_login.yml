@@ -11,7 +11,7 @@ description: >
 references:
   - https://x.com/Unit42_Intel/status/2117314565973184687
   - https://attack.mitre.org/techniques/T1110/003/
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-12-04
 tags:
   - attack.discovery

@@ -10,7 +10,7 @@ status: experimental
 description: A user's authorized_keys file was written.
 references:
   - https://attack.mitre.org/techniques/T1098/004/
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-11-24
 modified: 2026-11-25
 tags:
@@ -40,7 +40,7 @@ fn metadata_block_holds_authorship_fields() {
         json!({
             "title": "SSH authorized_keys modified",
             "description": "A user's authorized_keys file was written.",
-            "author": "Jeff Scollick",
+            "author": "jj-scoll",
             "references": ["https://attack.mitre.org/techniques/T1098/004/"],
             "date": "2026-11-24",
             "modified": "2026-11-25",

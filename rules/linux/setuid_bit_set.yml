@@ -6,7 +6,7 @@ description: >
   mode). A setuid copy of a shell or interpreter gives any user a root shell.
 references:
   - https://attack.mitre.org/techniques/T1548/001/
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-11-24
 tags:
   - attack.privilege-escalation
