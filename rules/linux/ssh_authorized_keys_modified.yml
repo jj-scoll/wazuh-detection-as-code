@@ -6,7 +6,7 @@ description: >
   quiet way to keep access to an account after the initial compromise.
 references:
   - https://attack.mitre.org/techniques/T1098/004/
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-11-24
 tags:
   - attack.persistence

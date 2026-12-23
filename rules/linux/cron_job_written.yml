@@ -6,7 +6,7 @@ description: >
   package manager. Cron is a common way to schedule a persistent payload.
 references:
   - https://attack.mitre.org/techniques/T1053/003/
-author: Jeff Scollick
+author: jj-scoll
 date: 2026-11-24
 tags:
   - attack.persistence

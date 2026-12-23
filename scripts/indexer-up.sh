@@ -9,7 +9,7 @@
 #        scripts/indexer-up.sh down       # remove the container
 set -euo pipefail
 
-image="${WAZUH_INDEXER_IMAGE:-wazuh/wazuh-indexer:5.0.0-rc2}"
+image="${WAZUH_INDEXER_IMAGE:-wazuh/wazuh-indexer:5.0.0}"
 name="${WAZUH_INDEXER_CONTAINER:-dac-wazuh-indexer}"
 port="${WAZUH_INDEXER_PORT:-19200}"
 state="$(cd "$(dirname "$0")/.." && pwd)/.wazuh"

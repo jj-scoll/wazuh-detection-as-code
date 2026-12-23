@@ -11,9 +11,10 @@ rule that looks right can therefore never fire. This repo encodes those
 differences as tests, so a broken rule fails CI instead of going quiet in
 production.
 
-> Pinned to `wazuh/wazuh-indexer:5.0.0-rc2`, the latest 5.0 build at the time
-> of writing. Bump `WAZUH_INDEXER_IMAGE` in `scripts/indexer-up.sh` at GA, and
-> let the parity job report what changed.
+> Pinned to `wazuh/wazuh-indexer:5.0.0`. For a newer release, change the
+> default image in `scripts/indexer-up.sh` and let the parity job report what
+> changed. The engine notes below were written against 5.0.0-rc2; the field
+> list in `schema/` is from the same release candidate.
 
 ## Rules
 
